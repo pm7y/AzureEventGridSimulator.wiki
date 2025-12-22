@@ -1,5 +1,3 @@
-# Dashboard
-
 The simulator includes an optional web-based dashboard for monitoring events and debugging issues.
 
 ## Configuration
@@ -38,7 +36,7 @@ If you've configured a dedicated `dashboardPort`, use that port instead.
 
 ## Features
 
-- **Event History**: View the last 100 events received by the simulator
+- **Event History**: View events received by the simulator (in-memory, limited to last 100 events)
 - **Delivery Status**: Track delivery attempts to each subscriber (Delivered, Failed, Pending, Retrying)
 - **Rejected Events**: View events that failed validation with error details and the raw request body
 - **Topic Filtering**: Filter events by topic name
@@ -58,6 +56,25 @@ The dashboard displays real-time statistics:
 | Pending        | Deliveries in progress or awaiting retry         |
 | Rejected       | Events that failed validation (400 errors)       |
 | Active Topics  | Number of configured topics                      |
+
+## Dashboard API
+
+The dashboard exposes REST API endpoints for programmatic access:
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/dashboard/api/events` | GET | List recent events. Optional query param: `topic` to filter by topic name |
+| `/dashboard/api/events/{id}` | GET | Get details of a specific event by ID |
+| `/dashboard/api/stats` | GET | Get current statistics (totals, counts by status) |
+| `/dashboard/api/rejections` | GET | List rejected events with error details |
+| `/dashboard/api/clear` | DELETE | Clear all event history and rejection records |
+
+## Technical Details
+
+- **Event history is in-memory only** - Events are lost when the simulator restarts
+- **Maximum 100 events** are retained in history (oldest are removed when limit is reached)
+- **Auto-refresh interval** is 2 seconds when enabled
+- **Statistics are cumulative** from startup until cleared
 
 ## Related Topics
 

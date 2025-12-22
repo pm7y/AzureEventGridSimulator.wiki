@@ -1,5 +1,3 @@
-# Storage Queue Subscribers
-
 Storage Queue subscribers deliver events to Azure Storage Queues.
 
 ## Settings
@@ -52,6 +50,33 @@ You can set the connection string at the topic level and have subscribers inheri
       }
     }
   ]
+}
+```
+
+## Filtering Events
+
+You can filter which events are delivered to a subscriber. See [Filtering](Filtering) for the complete filtering reference.
+
+```json
+{
+  "subscribers": {
+    "storageQueue": [
+      {
+        "name": "FailedOrdersArchive",
+        "queueName": "failed-orders",
+        "filter": {
+          "includedEventTypes": ["Order.Failed"],
+          "advancedFilters": [
+            {
+              "operatorType": "StringContains",
+              "key": "data.errorCode",
+              "values": ["PAYMENT_DECLINED", "INVENTORY_UNAVAILABLE"]
+            }
+          ]
+        }
+      }
+    ]
+  }
 }
 ```
 

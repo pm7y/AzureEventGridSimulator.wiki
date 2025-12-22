@@ -1,5 +1,3 @@
-# Retry and Dead-Letter
-
 The simulator supports Azure Event Grid-compatible retry and dead-letter behavior. When delivery to a subscriber fails, the event is automatically retried with exponential backoff. Events that cannot be delivered after all retry attempts are written to a dead-letter folder as JSON files.
 
 **Retry is enabled by default** (matching Azure Event Grid behavior).

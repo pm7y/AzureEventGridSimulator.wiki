@@ -1,10 +1,24 @@
-# Topics
-
 Topics are the core concept in Azure Event Grid. Each topic listens on a unique HTTPS port and can have multiple subscribers.
 
 ## Topic Configuration
 
 See [Configuration](Configuration) for the complete list of topic settings.
+
+### Disabling Topics
+
+You can disable a topic by setting `disabled: true`. Disabled topics are not started and cannot receive events:
+
+```json
+{
+  "topics": [
+    {
+      "name": "DisabledTopic",
+      "port": 60102,
+      "disabled": true
+    }
+  ]
+}
+```
 
 ## HTTPS Requirements
 

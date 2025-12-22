@@ -1,5 +1,3 @@
-# Azure Event Grid Simulator Wiki
-
 Welcome to the Azure Event Grid Simulator documentation. This wiki provides comprehensive documentation for configuring and using the simulator.
 
 ## Quick Navigation

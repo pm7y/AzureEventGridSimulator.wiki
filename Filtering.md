@@ -1,5 +1,3 @@
-# Filtering Events
-
 Event filtering is configurable on each subscriber using the filter model defined in the [Azure Event Grid documentation](https://docs.microsoft.com/en-us/azure/event-grid/event-filtering).
 
 ## Basic Filtering

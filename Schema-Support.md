@@ -1,5 +1,3 @@
-# Schema Support
-
 The simulator supports both the Azure Event Grid schema and the CloudEvents v1.0 schema.
 
 ## Using the Simulator

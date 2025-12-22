@@ -1,5 +1,3 @@
-# Event Hub Subscribers
-
 Event Hub subscribers deliver events to Azure Event Hubs.
 
 ## Settings

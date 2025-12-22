@@ -1,5 +1,3 @@
-# Service Bus Subscribers
-
 Service Bus subscribers deliver events to Azure Service Bus queues or topics.
 
 ## Settings
@@ -118,6 +116,33 @@ You can add custom application properties to Service Bus messages using static o
 
 - Top-level fields: `Id`, `Subject`, `EventType`, `EventTime`, `DataVersion`, `Source`, `Topic`
 - Data properties: `data.propertyName` or `data.nested.property`
+
+## Filtering Events
+
+You can filter which events are delivered to a subscriber. See [Filtering](Filtering) for the complete filtering reference.
+
+```json
+{
+  "subscribers": {
+    "serviceBus": [
+      {
+        "name": "HighPriorityOrders",
+        "queue": "high-priority-orders",
+        "filter": {
+          "includedEventTypes": ["Order.Created"],
+          "advancedFilters": [
+            {
+              "operatorType": "NumberGreaterThan",
+              "key": "data.amount",
+              "value": 1000
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
 
 ## Complete Example
 

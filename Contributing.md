@@ -1,5 +1,3 @@
-# Contributing
-
 Thank you for your interest in contributing to the Azure Event Grid Simulator! This guide will help you get started with development.
 
 ## Development Environment

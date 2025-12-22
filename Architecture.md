@@ -1,5 +1,3 @@
-# Architecture
-
 This page explains how the Azure Event Grid Simulator works internally. It's intended for contributors and anyone interested in understanding the system design.
 
 ## System Context

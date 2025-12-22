@@ -6,31 +6,31 @@ The image is not configured with any topics or subscribers. The configuration ca
 
 ## Docker Run
 
-Here's an example of running a container and passing in the configuration via environment variables to create 1 topic with 2 subscribers.
-
-In this example the folder `C:\src\AzureEventGridSimulator\docker` on the host is being shared with the container.
+Here's an example of running a container and passing in the configuration via environment variables to create 1 topic with 2 HTTP subscribers.
 
 ```bash
 docker run \
     --detach \
     --publish 60101:60101 \
-    -v C:\src\AzureEventGridSimulator\docker:/aegs \
+    -v $(pwd)/docker:/aegs \
     -e ASPNETCORE_ENVIRONMENT=Development \
     -e ASPNETCORE_Kestrel__Certificates__Default__Path=/aegs/azureEventGridSimulator.pfx \
     -e ASPNETCORE_Kestrel__Certificates__Default__Password=Y0urSup3rCrypt1cPa55w0rd! \
     -e TZ=Australia/Brisbane \
-    -e AEGS_Topics__0__name=ExampleTopic \
-    -e AEGS_Topics__0__port=60101 \
-    -e AEGS_Topics__0__key=TheLocal+DevelopmentKey= \
-    -e AEGS_Topics__0__subscribers__0__name=RequestCatcherSubscription \
-    -e AEGS_Topics__0__subscribers__0__endpoint=https://azureeventgridsimulator.requestcatcher.com/ \
-    -e AEGS_Topics__0__subscribers__0__disableValidation=true \
-    -e AEGS_Topics__0__subscribers__1__name=AzureFunctionSubscription \
-    -e AEGS_Topics__0__subscribers__1__endpoint=http://host.docker.internal:7071/runtime/webhooks/EventGrid?functionName=ExampleFunction \
-    -e AEGS_Topics__0__subscribers__1__disableValidation=true \
+    -e AEGS_topics__0__name=ExampleTopic \
+    -e AEGS_topics__0__port=60101 \
+    -e AEGS_topics__0__key=TheLocal+DevelopmentKey= \
+    -e AEGS_topics__0__subscribers__http__0__name=RequestCatcherSubscription \
+    -e AEGS_topics__0__subscribers__http__0__endpoint=https://azureeventgridsimulator.requestcatcher.com/ \
+    -e AEGS_topics__0__subscribers__http__0__disableValidation=true \
+    -e AEGS_topics__0__subscribers__http__1__name=AzureFunctionSubscription \
+    -e AEGS_topics__0__subscribers__http__1__endpoint=http://host.docker.internal:7071/runtime/webhooks/EventGrid?functionName=ExampleFunction \
+    -e AEGS_topics__0__subscribers__http__1__disableValidation=true \
     -e AEGS_Serilog__MinimumLevel__Default=Verbose \
     pmcilreavy/azureeventgridsimulator:latest
 ```
+
+> **Note:** Environment variable names are case-sensitive on Linux. Use lowercase `topics` and `subscribers` to match the JSON property names.
 
 ## Creating a Certificate
 

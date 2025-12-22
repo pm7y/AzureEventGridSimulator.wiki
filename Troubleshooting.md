@@ -1,5 +1,3 @@
-# Troubleshooting
-
 This page covers common issues and their solutions when using the Azure Event Grid Simulator.
 
 ## Certificate and HTTPS Issues

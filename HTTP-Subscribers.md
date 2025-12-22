@@ -1,5 +1,3 @@
-# HTTP Subscribers
-
 HTTP subscribers deliver events to webhook endpoints via HTTP POST requests.
 
 ## Settings
@@ -38,6 +36,8 @@ When a subscription is added to Azure Event Grid, it first sends a validation ev
 More information about subscription validation can be found at [Azure Event Grid webhook event delivery](https://docs.microsoft.com/en-us/azure/event-grid/webhook-event-delivery).
 
 The simulator mimics this validation behavior at startup, but it can be disabled using the `disableValidation` setting.
+
+**Note:** Validation requests timeout after 5 minutes. If the endpoint doesn't respond within this time, validation fails and the subscriber is not enabled.
 
 ## Complete Example
 

@@ -1,5 +1,3 @@
-# Known Limitations
-
 This page documents the differences between the Azure Event Grid Simulator and the actual Azure Event Grid service. The simulator is designed for local development and testing, not as a full replacement for the production service.
 
 ## Unsupported Features
@@ -27,7 +25,7 @@ The following Azure Event Grid features are **not supported** by the simulator:
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Azure Functions (Event Grid trigger) | Partial | Use HTTP trigger with webhook instead |
+| Azure Functions (Event Grid trigger) | Partial | Use [HTTP trigger with webhook](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-grid-trigger?tabs=python-v2%2Cisolated-process%2Cnodejs-v4&pivots=programming-language-csharp#http-trigger-as-event-grid-trigger) instead |
 | Logic Apps | Not supported | Use HTTP webhook instead |
 | Hybrid Connections | Not supported | |
 | Power Automate | Not supported | |

@@ -1,5 +1,3 @@
-# Configuration
-
 Topics and their subscribers are configured in the `appsettings.json` file.
 
 You can add multiple topics. Each topic must have a unique port. Each topic can have multiple subscribers.
