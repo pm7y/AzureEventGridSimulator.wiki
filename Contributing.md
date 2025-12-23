@@ -12,7 +12,7 @@ Thank you for your interest in contributing to the Azure Event Grid Simulator! T
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/pmcilreavy/AzureEventGridSimulator.git
+   git clone https://github.com/pm7y/AzureEventGridSimulator.git
    cd AzureEventGridSimulator
    ```
 
@@ -259,13 +259,13 @@ When reporting bugs, please include:
 
 Before submitting a feature request:
 
-1. Check [existing issues](https://github.com/pmcilreavy/AzureEventGridSimulator/issues) for duplicates
+1. Check [existing issues](https://github.com/pm7y/AzureEventGridSimulator/issues) for duplicates
 2. Consider if the feature aligns with the project's goals
 3. Provide a clear use case
 
 ## Questions?
 
-- Open a [GitHub Discussion](https://github.com/pmcilreavy/AzureEventGridSimulator/discussions) for questions
+- Open a [GitHub Discussion](https://github.com/pm7y/AzureEventGridSimulator/discussions) for questions
 - Check [Troubleshooting](Troubleshooting) for common issues
 - Review the [Architecture](Architecture) documentation
 

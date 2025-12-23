@@ -52,8 +52,8 @@ This simulator:
 ## Getting Help
 
 - [Troubleshooting](Troubleshooting) - Solutions to common problems
-- [GitHub Issues](https://github.com/pmcilreavy/AzureEventGridSimulator/issues) - Report bugs or request features
-- [GitHub Releases](https://github.com/pmcilreavy/AzureEventGridSimulator/releases) - Download the latest version
+- [GitHub Issues](https://github.com/pm7y/AzureEventGridSimulator/issues) - Report bugs or request features
+- [GitHub Releases](https://github.com/pm7y/AzureEventGridSimulator/releases) - Download the latest version
 
 ## Development
 

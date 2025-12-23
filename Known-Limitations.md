@@ -131,7 +131,8 @@ The simulator uses API version `2018-01-01`. Newer API features may not be suppo
 ## Feature Requests
 
 If you need a feature that's not currently supported, please:
-1. Check [GitHub Issues](https://github.com/pmcilreavy/AzureEventGridSimulator/issues) for existing requests
+
+1. Check [GitHub Issues](https://github.com/pm7y/AzureEventGridSimulator/issues) for existing requests
 2. Open a new issue describing your use case
 3. Consider contributing the feature (see [Contributing](Contributing))
 

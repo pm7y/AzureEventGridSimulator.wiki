@@ -145,7 +145,7 @@ curl -k \
 
 An example request that you can import into [Postman](https://www.getpostman.com/) can be found in the repository:
 
-https://github.com/pmcilreavy/AzureEventGridSimulator/blob/master/src/Azure%20Event%20Grid%20Simulator.postman_collection.json
+<https://github.com/pm7y/AzureEventGridSimulator/blob/master/src/Azure%20Event%20Grid%20Simulator.postman_collection.json>
 
 ## Using EventGridClient
 

@@ -242,7 +242,7 @@ curl -k https://localhost:60101/api/health
 
 If you're still experiencing issues:
 
-1. Check the [GitHub Issues](https://github.com/pmcilreavy/AzureEventGridSimulator/issues) for known problems
+1. Check the [GitHub Issues](https://github.com/pm7y/AzureEventGridSimulator/issues) for known problems
 2. Review the [Architecture](Architecture) page to understand how the simulator works
 3. Open a new issue with:
    - Your configuration (redact sensitive values)
