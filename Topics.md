@@ -40,7 +40,7 @@ dotnet dev-certs https --export-path ./docker/azureEventGridSimulator.pfx --pass
 
 A topic can have 0 to _n_ subscribers. When a request is received for a topic, the events will be forwarded to each of the subscribers with the addition of an `aeg-event-type: Notification` header.
 
-If the message contains multiple events, they will be sent to each subscriber one at a time inline with the Azure Event Grid behaviour. _"Event Grid sends the events to subscribers in an array that has a single event. This behavior may change in the future."_
+If the message contains multiple events, they will be sent to each subscriber one at a time inline with the Azure Event Grid behaviour. For HTTP subscribers, each event is delivered in a JSON array with a single element. For Service Bus subscribers, each event is delivered as a single JSON object (not wrapped in an array), matching Azure's actual Service Bus delivery behavior.
 
 See the subscriber type pages for configuration details:
 - [HTTP Subscribers](HTTP-Subscribers)
