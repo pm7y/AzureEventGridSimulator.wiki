@@ -51,6 +51,87 @@ Advanced filters provide more complex filtering capabilities:
 }
 ```
 
+## Filtering on Arrays
+
+When the event property being filtered is an array, you can enable array filtering to match against individual array elements. This feature was introduced in Azure Event Grid API version `2020-10-15-preview`.
+
+### Enabling Array Filtering
+
+Set `enableAdvancedFilteringOnArrays` to `true` in your filter configuration:
+
+```json
+{
+  "filter": {
+    "enableAdvancedFilteringOnArrays": true,
+    "advancedFilters": [
+      {
+        "operatorType": "StringContains",
+        "key": "Data.Tags",
+        "values": ["important"]
+      }
+    ]
+  }
+}
+```
+
+### How Array Filtering Works
+
+When `enableAdvancedFilteringOnArrays` is enabled and the event property is an array:
+
+- **Positive operators** (`StringIn`, `StringContains`, `NumberIn`, etc.): The filter matches if **any** array element satisfies the condition
+- **Negation operators** (`StringNotIn`, `StringNotContains`, `NumberNotIn`, etc.): The filter matches only if **all** array elements satisfy the condition
+
+### Example
+
+Given an event with array data:
+
+```json
+{
+  "data": {
+    "tags": ["urgent", "customer", "billing"]
+  }
+}
+```
+
+| Filter | `enableAdvancedFilteringOnArrays` | Result |
+|--------|-----------------------------------|--------|
+| `StringContains` with `["urgent"]` | `true` | **Match** - "urgent" is in the array |
+| `StringContains` with `["urgent"]` | `false` | **No match** - array is not a string |
+| `StringNotContains` with `["test"]` | `true` | **Match** - no element contains "test" |
+| `StringNotContains` with `["urgent"]` | `true` | **No match** - "urgent" is in the array |
+
+### Complete Example
+
+```json
+{
+  "topics": [
+    {
+      "name": "OrdersTopic",
+      "port": 60101,
+      "key": "TheLocal+DevelopmentKey=",
+      "subscribers": [
+        {
+          "name": "HighPriorityOrders",
+          "endpoint": "http://localhost:7071/api/ProcessHighPriority",
+          "filter": {
+            "enableAdvancedFilteringOnArrays": true,
+            "advancedFilters": [
+              {
+                "operatorType": "StringIn",
+                "key": "Data.Categories",
+                "values": ["premium", "vip"]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+This subscriber receives events where the `Data.Categories` array contains either "premium" or "vip".
+
 ## Advanced Filter Operators
 
 Each advanced filter requires an `operatorType`, a `key` (the event property to filter on), and either a `value`, `values`, or no value property depending on the operator type.
