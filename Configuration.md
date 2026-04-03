@@ -101,7 +101,7 @@ The simulator supports four subscriber types:
 
 ### Legacy Format (Still Supported)
 
-For backwards compatibility, a flat array of HTTP subscribers is still supported:
+For backwards compatibility, a flat array of HTTP subscribers is still supported. Note that the legacy format only supports HTTP subscribers — Service Bus, Storage Queue, and Event Hub subscribers require the grouped format above.
 
 ```json
 {

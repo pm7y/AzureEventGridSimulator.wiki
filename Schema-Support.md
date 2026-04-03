@@ -145,9 +145,25 @@ curl -k \
 
 An example request that you can import into [Postman](https://www.getpostman.com/) can be found in the repository:
 
-<https://github.com/pm7y/AzureEventGridSimulator/blob/master/src/Azure%20Event%20Grid%20Simulator.postman_collection.json>
+<https://github.com/pm7y/AzureEventGridSimulator/blob/master/src/postman/Azure%20Event%20Grid%20Simulator.postman_collection.json>
 
-## Using EventGridClient
+## Using Azure.Messaging.EventGrid SDK
+
+```csharp
+var client = new EventGridPublisherClient(
+    new Uri("https://localhost:60101/api/events"),
+    new AzureKeyCredential("TheLocal+DevelopmentKey="));
+
+await client.SendEventAsync(new EventGridEvent(
+    subject: "/example/subject",
+    eventType: "Example.EventType",
+    dataVersion: "1.0",
+    data: new { Message = "Hello" }));
+```
+
+### Legacy SDK (Microsoft.Azure.EventGrid)
+
+The older `EventGridClient` is still supported but deprecated:
 
 ```csharp
 var client = new EventGridClient(new TopicCredentials("TheLocal+DevelopmentKey="));

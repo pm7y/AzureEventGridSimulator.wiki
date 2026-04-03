@@ -84,12 +84,12 @@ If you want to skip validation, set the `key` to `null` in `appsettings.json`.
 
 ## Size Validation
 
-Azure Event Grid imposes certain size limits:
+Azure Event Grid imposes certain size limits. The simulator enforces the following defaults (matching observed Azure behavior):
 
-- Overall message body: <= 1,048,576 bytes (1 MB)
-- Each individual event: <= 1,048,576 bytes (1 MB)
+- Overall message body: <= 1,536,000 bytes (~1.5 MB)
+- Each individual event: <= 1,049,600 bytes (~1 MB)
 
-_Note: Testing has shown that the actual limits may be slightly higher: 1,536,000 bytes (1.5 MB) for the overall message body and 1,049,600 bytes (1 MB) for each individual event._
+These limits are configurable via the `EventValidationLimits` settings.
 
 ## Schema Support
 

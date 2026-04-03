@@ -105,8 +105,9 @@ Environment variables use the `AEGS_` prefix with `__` as the hierarchy separato
 export AEGS_topics__0__name=MyTopic
 export AEGS_topics__0__port=60101
 export AEGS_topics__0__key="TheLocal+DevelopmentKey="
-export AEGS_topics__0__subscribers__0__name=MySubscriber
-export AEGS_topics__0__subscribers__0__endpoint=http://localhost:7071/api/events
+export AEGS_topics__0__subscribers__http__0__name=MySubscriber
+export AEGS_topics__0__subscribers__http__0__endpoint=http://localhost:7071/api/events
+export AEGS_topics__0__subscribers__http__0__disableValidation=true
 azure-eventgrid-simulator
 ```
 

@@ -196,19 +196,27 @@ Topics and subscribers are configured via `appsettings.json` and parsed into a s
 
 ```
 src/AzureEventGridSimulator/
-├── Controllers/           # HTTP endpoints
+├── Controllers/               # HTTP endpoints
+├── Dashboard/                 # Embedded dashboard UI assets
 ├── Domain/
-│   ├── Commands/          # Command handlers (mediator pattern)
-│   ├── Entities/          # Domain models (SimulatorEvent, PendingDelivery)
+│   ├── Commands/              # Command handlers (mediator pattern)
+│   ├── Entities/              # Domain models (SimulatorEvent, PendingDelivery)
+│   │   └── Dashboard/         # Dashboard-specific entities
 │   └── Services/
-│       ├── Delivery/      # Subscriber-specific delivery services
-│       └── Retry/         # Retry scheduling, queue, dead-letter
+│       ├── Dashboard/         # Event history tracking for dashboard
+│       ├── Delivery/          # Subscriber-specific delivery services
+│       ├── Retry/             # Retry scheduling, queue, dead-letter
+│       ├── Routing/           # Event routing logic
+│       └── Validation/        # Schema detection, parsing, formatting
 ├── Infrastructure/
-│   ├── Extensions/        # Filtering logic
-│   ├── Mediator/          # Custom mediator implementation
-│   ├── Middleware/        # Request validation and parsing
-│   └── Settings/          # Configuration models
-└── Program.cs             # Application entry point
+│   ├── Dashboard/             # Dashboard middleware and endpoints
+│   ├── Extensions/            # Filtering logic
+│   ├── JsonConverters/        # Custom JSON serialization
+│   ├── Mediator/              # Custom mediator implementation
+│   ├── Middleware/            # Request validation and parsing
+│   └── Settings/              # Configuration models
+│       └── Subscribers/       # Subscriber-specific settings
+└── Program.cs                 # Application entry point
 ```
 
 ## Related Topics

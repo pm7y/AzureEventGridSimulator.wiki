@@ -4,7 +4,7 @@ Thank you for your interest in contributing to the Azure Event Grid Simulator! T
 
 ### Prerequisites
 
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download) or later
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download) or later
 - A code editor (Visual Studio, VS Code, Rider, etc.)
 - Git
 
@@ -37,22 +37,25 @@ Thank you for your interest in contributing to the Azure Event Grid Simulator! T
 ```
 AzureEventGridSimulator/
 ├── src/
-│   └── AzureEventGridSimulator/
-│       ├── Controllers/           # HTTP endpoints
-│       ├── Domain/
-│       │   ├── Commands/          # Command handlers
-│       │   ├── Entities/          # Domain models
-│       │   └── Services/          # Delivery and retry services
-│       ├── Infrastructure/
-│       │   ├── Extensions/        # Filtering logic
-│       │   ├── Mediator/          # Custom mediator
-│       │   ├── Middleware/        # Request processing
-│       │   └── Settings/          # Configuration models
-│       └── Program.cs
-├── tests/
-│   ├── UnitTests/
-│   └── IntegrationTests/
-└── wiki/                          # Documentation
+│   ├── AzureEventGridSimulator/           # Main application
+│   │   ├── Controllers/                   # HTTP endpoints
+│   │   ├── Domain/
+│   │   │   ├── Commands/                  # Command handlers
+│   │   │   ├── Entities/                  # Domain models
+│   │   │   └── Services/                  # Delivery, retry, dashboard, validation
+│   │   ├── Infrastructure/
+│   │   │   ├── Extensions/                # Filtering logic
+│   │   │   ├── Mediator/                  # Custom mediator
+│   │   │   ├── Middleware/                # Request processing
+│   │   │   └── Settings/                  # Configuration models
+│   │   └── Program.cs
+│   ├── AzureEventGridSimulator.Tests/     # Tests
+│   │   ├── UnitTests/
+│   │   ├── IntegrationTests/
+│   │   └── ActualSimulatorTests/
+│   ├── AzureEventGridSimulator.AppHost/   # .NET Aspire orchestration
+│   └── AzureEventGridSimulator.ServiceDefaults/ # Aspire service defaults
+└── wiki/                                  # Documentation
 ```
 
 See the [Architecture](Architecture) page for a detailed explanation of the codebase.
@@ -80,7 +83,7 @@ For the best experience, install the CSharpier extension for your editor:
 ### Unit Tests
 
 ```bash
-dotnet test tests/UnitTests
+dotnet test src/AzureEventGridSimulator.sln --filter "Category=unit"
 ```
 
 ### Integration Tests
@@ -88,13 +91,13 @@ dotnet test tests/UnitTests
 Integration tests require Docker for running dependent services:
 
 ```bash
-dotnet test tests/IntegrationTests
+dotnet test src/AzureEventGridSimulator.sln --filter "Category=integration"
 ```
 
 ### All Tests
 
 ```bash
-dotnet test
+dotnet test src/AzureEventGridSimulator.sln
 ```
 
 ## CI/CD and Releases
