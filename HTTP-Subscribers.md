@@ -7,7 +7,7 @@ HTTP subscribers deliver events to webhook endpoints via HTTP POST requests.
 | `name`              | The name of the subscriber. It can only contain letters, numbers, and dashes.                                                                                          |
 | `endpoint`          | The subscription endpoint URL. Events received by topic will be sent to this address.                                                                                  |
 | `disabled`          | (Optional) Set to `true` to disable this subscriber. Events will not be delivered to disabled subscribers.                                                             |
-| `disableValidation` | Set to `true` to disable subscription validation. Default is `false`, which means subscription validation will be attempted each time the simulator starts.            |
+| `disableValidation` | (Optional) Set to `true` to disable subscription validation. Default is `false`, which means subscription validation will be attempted each time the simulator starts.  |
 | `deliverySchema`    | (Optional) Override the delivery schema for this specific subscriber. Values: `EventGridSchema` or `CloudEventV1_0`. Takes precedence over the topic's `outputSchema`. |
 | `filter`            | (Optional) Event filtering configuration. See [Filtering](Filtering).                                                                                                  |
 | `retryPolicy`       | (Optional) Retry policy settings. See [Retry and Dead-Letter](Retry-and-Dead-Letter).                                                                                  |

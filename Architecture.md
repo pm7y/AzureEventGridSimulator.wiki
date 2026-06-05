@@ -34,15 +34,17 @@ The simulator is built with ASP.NET Core and follows a layered architecture:
 **Controllers Layer**
 - `NotificationController` - Receives event POST requests and dispatches commands
 - `SubscriptionValidationController` - Handles webhook validation handshakes
-- `DashboardController` - Serves the monitoring UI
+- `HealthController` - Serves the `/api/health` endpoint
+
+(The monitoring dashboard is served by `DashboardMiddleware`/`DashboardEndpoints` in the Infrastructure layer, not by a controller.)
 
 **Middleware Layer**
 - `EventGridMiddleware` - Validates requests, parses events, checks SAS key authentication
 - Request validation includes size limits (1MB per event, 1.5MB total payload)
 
 **Domain Layer**
-- `SendNotificationEventsCommand` - Filters events per subscriber and queues deliveries
-- `DeliveryQueue` - In-memory queue holding pending deliveries
+- `SendNotificationEventsToSubscriberCommand` - Filters events per subscriber and queues deliveries
+- `InMemoryDeliveryQueue` (implements `IDeliveryQueue`) - In-memory queue holding pending deliveries
 - `RetryDeliveryBackgroundService` - Background worker polling the queue every second
 - Delivery services (`HttpEventDeliveryService`, `ServiceBusEventDeliveryService`, `StorageQueueEventDeliveryService`, `EventHubEventDeliveryService`) - Type-specific delivery logic
 - `DeadLetterService` - Writes failed events to disk
@@ -62,7 +64,7 @@ sequenceDiagram
     participant M as Middleware
     participant C as Controller
     participant H as CommandHandler
-    participant Q as DeliveryQueue
+    participant Q as InMemoryDeliveryQueue
     participant R as RetryService
     participant D as DeliveryService
     participant S as Subscriber
@@ -72,7 +74,7 @@ sequenceDiagram
     M->>M: Check size limits
     M->>M: Detect & parse schema
     M->>C: Forward parsed events
-    C->>H: SendNotificationEventsCommand
+    C->>H: SendNotificationEventsToSubscriberCommand
 
     loop For each subscriber
         H->>H: Apply filters
@@ -207,7 +209,8 @@ src/AzureEventGridSimulator/
 │       ├── Delivery/          # Subscriber-specific delivery services
 │       ├── Retry/             # Retry scheduling, queue, dead-letter
 │       ├── Routing/           # Event routing logic
-│       └── Validation/        # Schema detection, parsing, formatting
+│       └── Validation/        # Content-type and request-body validation
+│   (Schema detection, parsing, and formatting live directly under Domain/Services/)
 ├── Infrastructure/
 │   ├── Dashboard/             # Dashboard middleware and endpoints
 │   ├── Extensions/            # Filtering logic

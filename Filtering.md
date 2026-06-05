@@ -179,6 +179,8 @@ The `key` property supports nested data properties using dot notation:
 - Top-level fields: `Subject`, `EventType`, `Id`, etc.
 - Data properties: `Data.MyProperty` or `Data.Nested.Value`
 
+> **Note:** CloudEvents [extension attributes](Schema-Support#extension-attributes) (custom top-level attributes) are preserved on delivery but are not currently supported as advanced-filter keys.
+
 ## Important Notes
 
 - String comparisons in advanced filters are **case-insensitive**
@@ -193,7 +195,7 @@ Advanced filters have the following limits:
 | Maximum advanced filters per subscription | 25 |
 | Maximum string length per value | 512 characters |
 | Maximum values for `In`/`NotIn` operators | 5 values |
-| Maximum range pairs for `InRange`/`NotInRange` | 5 ranges |
+| Range pairs for `InRange`/`NotInRange` | At least one `[min, max]` pair required (the simulator does not enforce an upper bound; Azure's limit is 5) |
 
 ## Complete Example
 

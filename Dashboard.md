@@ -36,11 +36,11 @@ If you've configured a dedicated `dashboardPort`, use that port instead.
 
 ## Features
 
-- **Event History**: View events received by the simulator (in-memory, limited to last 100 events)
+- **Event History**: View events received by the simulator (in-memory, up to 100 events per topic)
 - **Delivery Status**: Track delivery attempts to each subscriber (Delivered, Failed, Pending, Retrying)
 - **Rejected Events**: View events that failed validation with error details and the raw request body
 - **Topic Filtering**: Filter events by topic name
-- **Auto-refresh**: Dashboard automatically refreshes every 2 seconds (can be toggled off)
+- **Auto-refresh**: Dashboard automatically refreshes every 3 seconds (can be toggled off)
 - **Clear History**: Reset all event history and statistics
 
 ## Dashboard Statistics
@@ -50,7 +50,7 @@ The dashboard displays real-time statistics:
 | Stat           | Description                                      |
 |----------------|--------------------------------------------------|
 | Total Received | Total events received since startup              |
-| In History     | Events currently in the history buffer (max 100) |
+| In History     | Events currently in the history buffer (max 100 per topic) |
 | Delivered      | Successful deliveries to subscribers             |
 | Failed         | Failed delivery attempts                         |
 | Pending        | Deliveries in progress or awaiting retry         |
@@ -72,8 +72,8 @@ The dashboard exposes REST API endpoints for programmatic access:
 ## Technical Details
 
 - **Event history is in-memory only** - Events are lost when the simulator restarts
-- **Maximum 100 events** are retained in history (oldest are removed when limit is reached)
-- **Auto-refresh interval** is 2 seconds when enabled
+- **Maximum 100 events per topic** are retained in history (oldest are removed when the per-topic limit is reached)
+- **Auto-refresh interval** is 3 seconds when enabled
 - **Statistics are cumulative** from startup until cleared
 
 ## Related Topics

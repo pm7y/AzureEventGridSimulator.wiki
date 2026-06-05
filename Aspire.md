@@ -28,7 +28,7 @@ This starts:
 
 ### 2. Open the Aspire Dashboard
 
-The dashboard URL will be displayed in the console output (typically `https://localhost:17157`).
+The dashboard URL will be displayed in the console output (typically `https://localhost:17156`).
 
 The dashboard provides:
 
@@ -85,11 +85,13 @@ Topics are configured the same way as before (appsettings.json or environment va
 When running under Aspire, the simulator's ports are managed by the AppHost. To customize:
 
 ```csharp
-// In AppHost Program.cs
-builder.AddProject<Projects.AzureEventGridSimulator>("eventgridsimulator")
-    .WithHttpsEndpoint(name: "topic1", port: 60101, isProxied: false)
-    .WithHttpsEndpoint(name: "topic2", port: 60102, isProxied: false);
+// In AppHost.cs
+builder
+    .AddProject<AzureEventGridSimulator>("simulator", launchProfileName: null)
+    .WithHttpsEndpoint(60101, name: "default", isProxied: false);
 ```
+
+The simulator listens on multiple ports (one per topic), so `isProxied: false` is used to bypass Aspire's reverse proxy. Topic ports themselves are configured via the simulator's own config file (`--ConfigFile`), not additional `WithHttpsEndpoint` calls.
 
 ## Troubleshooting
 
@@ -106,7 +108,7 @@ If only one topic port works, ensure `isProxied: false` is set for all endpoints
 
 ### Dashboard Not Loading
 
-Check that the dashboard port (17157 by default) is not in use by another application.
+Check that the dashboard port (17156 by default) is not in use by another application.
 
 ## Deployment
 

@@ -130,16 +130,42 @@ curl -k \
 
 | Field           | Description                                                         |
 |-----------------|---------------------------------------------------------------------|
-| specversion     | Must be `1.0`.                                                      |
+| specversion     | Required as the `ce-specversion` header in binary mode. In structured/batch mode any value is accepted (not validated). |
 | type            | Must be a string. Not null or whitespace.                           |
-| source          | Must be a string. Not null or whitespace.                           |
+| source          | _Optional_ in structured/batch mode. Required as the `ce-source` header in binary mode. |
 | id              | Must be a string. Not null or whitespace.                           |
-| time            | _Optional_. Must be a valid RFC 3339 timestamp if provided.         |
+| time            | _Optional_. Must be a parseable date/time if provided (timezone recommended but not required). |
 | subject         | _Optional_.                                                         |
 | datacontenttype | _Optional_.                                                         |
 | dataschema      | _Optional_. Must be a valid URI if provided.                        |
-| data            | _Optional_. Cannot be used together with `data_base64`.             |
-| data_base64     | _Optional_. Base64-encoded binary data. Cannot be used with `data`. |
+| data            | _Optional_.                                                         |
+| data_base64     | _Optional_. Base64-encoded binary data. (`data` and `data_base64` are not mutually exclusive — the simulator, like Azure, does not enforce this.) |
+
+### Extension Attributes
+
+CloudEvents supports [extension context attributes](https://github.com/cloudevents/spec/blob/v1.0/spec.md#extension-context-attributes) — custom top-level attributes beyond the standard ones listed above. The simulator preserves any such attributes through ingestion and re-emits them unchanged when delivering to subscribers, matching Azure Event Grid's pass-through behaviour.
+
+- **Structured and batch modes:** any unrecognised top-level JSON attribute is preserved.
+- **Binary mode:** any unrecognised `ce-*` HTTP header is preserved (the `ce-` prefix is stripped, e.g. `ce-claimcheckurl` becomes the `claimcheckurl` attribute).
+
+Like Azure, the simulator is lenient and does not validate extension attribute names.
+
+#### Example (structured mode)
+
+```json
+{
+  "specversion": "1.0",
+  "type": "com.example.someevent",
+  "source": "/mycontext/subcontext",
+  "id": "A234-1234-1234",
+  "claimcheckurl": "https://localhost/payloads/A234-1234-1234.json",
+  "data": null
+}
+```
+
+The `claimcheckurl` attribute is delivered to subscribers exactly as received.
+
+> **Note:** Extension attributes are preserved on delivery but cannot currently be used as [advanced-filter](Filtering) keys, and are dropped when converting a CloudEvent to the Event Grid schema (which has no equivalent concept).
 
 ## Using Postman
 
