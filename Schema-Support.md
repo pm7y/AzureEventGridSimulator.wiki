@@ -209,6 +209,12 @@ If not specified, the input schema is auto-detected and events are delivered in 
 
 Individual subscribers can also override the delivery schema using the `deliverySchema` setting.
 
+Conversion notes:
+
+- When a CloudEvent carrying `data_base64` is converted to the Event Grid schema, the base64 string is delivered as the `data` field (the Event Grid schema has no separate binary payload field).
+- Event Grid schema deliveries omit absent fields (e.g. a null `data`) rather than emitting them as `null`, matching Azure's delivery format.
+- A CloudEvent `dataschema` URI is mapped to the Event Grid `dataVersion` (the trailing `v...` segment is extracted when present), and an Event Grid `dataVersion` is mapped back to a `#/schema/{dataVersion}` URI.
+
 ## Related Topics
 
 - [Topics](Topics) - Input and output schema configuration

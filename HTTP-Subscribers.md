@@ -37,7 +37,7 @@ More information about subscription validation can be found at [Azure Event Grid
 
 The simulator mimics this validation behavior at startup, but it can be disabled using the `disableValidation` setting.
 
-**Note:** Validation requests timeout after 5 minutes. If the endpoint doesn't respond within this time, validation fails and the subscriber is not enabled.
+**Note:** The validation HTTP request itself times out after 60 seconds. If automatic validation fails, the simulator logs a manual validation URL (containing a code derived from a hash of the endpoint URL); that code expires 5 minutes after startup.
 
 ## Complete Example
 

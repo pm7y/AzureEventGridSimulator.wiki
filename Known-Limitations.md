@@ -47,8 +47,8 @@ The following Azure Event Grid features are **not supported** by the simulator:
 | Aspect | Azure Event Grid | Simulator |
 |--------|------------------|-----------|
 | Delivery guarantee | At-least-once | At-least-once |
-| Maximum batch size | 1 MB | 1.5 MB (slightly higher) |
-| Maximum event size | 1 MB | ~1 MB |
+| Maximum batch size | 1 MB documented (Azure's observed limit is 1,536,000 bytes) | 1,536,000 bytes default (matches Azure's observed limit) |
+| Maximum event size | 1 MB | ~1 MB (1,049,600 bytes default) |
 | Retry duration | Up to 24 hours | Configurable (default 24 hours) |
 | Dead-letter storage | Azure Blob Storage | Local file system |
 
@@ -56,8 +56,8 @@ The following Azure Event Grid features are **not supported** by the simulator:
 
 | Aspect | Azure Event Grid | Simulator |
 |--------|------------------|-----------|
-| Validation timeout | 30 seconds | Startup only |
-| Manual validation | Supported | Validation code deterministic from URL |
+| Validation timeout | 30 seconds | 60 seconds, attempted at startup |
+| Manual validation | Supported | Validation code derived from a hash of the endpoint URL; expires 5 minutes after startup |
 | Re-validation | On configuration change | On restart |
 
 ### Topic Management

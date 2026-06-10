@@ -61,12 +61,13 @@ dotnet tool uninstall AzureEventGridSimulator
 
 ## Configuration
 
-The tool reads configuration from several sources (in order of precedence):
+The tool reads configuration from several sources (in order of precedence, highest first):
 
 1. Command-line arguments
-2. Environment variables (with `AEGS_` prefix)
-3. `appsettings.json` in the current directory
-4. Custom config file specified via `--ConfigFile`
+2. Environment variables (with `AEGS_` or `ASPNETCORE_` prefix)
+3. Custom config file specified via `--ConfigFile`
+4. `appsettings.{Environment}.json` in the current directory
+5. `appsettings.json` in the current directory
 
 ### Using appsettings.json
 
@@ -119,7 +120,7 @@ The tool supports multiple .NET runtimes:
 - .NET 9.0
 - .NET 10.0
 
-The tool will use the highest installed runtime by default due to the `RollForward` policy.
+The tool multi-targets all three; it runs on whichever of these runtimes matches your installed SDK, rolling forward to the latest installed minor version (`RollForward: LatestMinor`).
 
 ## Comparison with Other Deployment Options
 

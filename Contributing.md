@@ -18,12 +18,12 @@ Thank you for your interest in contributing to the Azure Event Grid Simulator! T
 
 2. **Restore dependencies:**
    ```bash
-   dotnet restore
+   dotnet restore src/AzureEventGridSimulator.sln
    ```
 
 3. **Build the project:**
    ```bash
-   dotnet build
+   dotnet build src/AzureEventGridSimulator.sln
    ```
 
 4. **Run the simulator:**
@@ -59,6 +59,14 @@ AzureEventGridSimulator/
 ```
 
 See the [Architecture](Architecture) page for a detailed explanation of the codebase.
+
+### Build Flavours
+
+Building the solution produces two flavours of the simulator. The AppHost builds the simulator
+with `ASPIRE_ENABLED=true` (which compiles in the ServiceDefaults OpenTelemetry wiring) into
+separate `bin/aspire/` and `obj/aspire/` directories, while the regular build goes to the usual
+`bin/` and `obj/`. Don't be surprised by the extra `aspire` output folders — the split keeps the
+two flavours from overwriting each other's outputs.
 
 ## Code Formatting
 
@@ -192,7 +200,7 @@ Use descriptive branch names:
 
 1. **Ensure tests pass:**
    ```bash
-   dotnet test
+   dotnet test src/AzureEventGridSimulator.sln
    ```
 
 2. **Format your code:**
@@ -202,7 +210,7 @@ Use descriptive branch names:
 
 3. **Build without warnings:**
    ```bash
-   dotnet build --warnaserror
+   dotnet build src/AzureEventGridSimulator.sln --warnaserror
    ```
 
 ### PR Guidelines

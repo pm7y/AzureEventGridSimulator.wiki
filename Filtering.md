@@ -136,7 +136,7 @@ This subscriber receives events where the `Data.Categories` array contains eithe
 
 Each advanced filter requires an `operatorType`, a `key` (the event property to filter on), and either a `value`, `values`, or no value property depending on the operator type.
 
-**Limit:** Up to 25 advanced filters can be configured per subscription.
+**Limit:** Up to 25 advanced filters and 25 filter values across all the filters can be configured per subscription.
 
 ### Number Operators
 
@@ -146,8 +146,8 @@ Each advanced filter requires an `operatorType`, a `key` (the event property to 
 | `NumberGreaterThanOrEquals` | `value`  | Event value must be greater than or equal to the specified number                    |
 | `NumberLessThan`            | `value`  | Event value must be less than the specified number                                   |
 | `NumberLessThanOrEquals`    | `value`  | Event value must be less than or equal to the specified number                       |
-| `NumberIn`                  | `values` | Event value must match one of the specified numbers (max 5 values)                   |
-| `NumberNotIn`               | `values` | Event value must not match any of the specified numbers (max 5 values)               |
+| `NumberIn`                  | `values` | Event value must match one of the specified numbers                                  |
+| `NumberNotIn`               | `values` | Event value must not match any of the specified numbers                              |
 | `NumberInRange`             | `values` | Event value must be within one of the specified ranges (e.g., `[[0, 10], [20, 30]]`) |
 | `NumberNotInRange`          | `values` | Event value must not be within any of the specified ranges                           |
 
@@ -161,8 +161,8 @@ Each advanced filter requires an `operatorType`, a `key` (the event property to 
 | `StringNotBeginsWith` | `values` | Event value must not begin with any of the specified strings           |
 | `StringEndsWith`      | `values` | Event value must end with at least one of the specified strings        |
 | `StringNotEndsWith`   | `values` | Event value must not end with any of the specified strings             |
-| `StringIn`            | `values` | Event value must match one of the specified strings (max 5 values)     |
-| `StringNotIn`         | `values` | Event value must not match any of the specified strings (max 5 values) |
+| `StringIn`            | `values` | Event value must match one of the specified strings                    |
+| `StringNotIn`         | `values` | Event value must not match any of the specified strings                |
 
 ### Boolean and Null Operators
 
@@ -184,7 +184,7 @@ The `key` property supports nested data properties using dot notation:
 ## Important Notes
 
 - String comparisons in advanced filters are **case-insensitive**
-- "Not" operators (`StringNotIn`, `NumberNotIn`, etc.) return `true` when the key doesn't exist
+- When the filter key doesn't exist on the event, only `NumberNotIn`, `StringNotIn`, and `NumberNotInRange` evaluate as matched; all other operators (including `StringNotContains`, `StringNotBeginsWith`, and `StringNotEndsWith`) evaluate as not matched, matching Azure Event Grid behaviour
 
 ## Value Limits
 
@@ -193,8 +193,8 @@ Advanced filters have the following limits:
 | Limit | Value |
 |-------|-------|
 | Maximum advanced filters per subscription | 25 |
+| Maximum filter values across all filters per subscription | 25 |
 | Maximum string length per value | 512 characters |
-| Maximum values for `In`/`NotIn` operators | 5 values |
 | Range pairs for `InRange`/`NotInRange` | At least one `[min, max]` pair required (the simulator does not enforce an upper bound; Azure's limit is 5) |
 
 ## Complete Example

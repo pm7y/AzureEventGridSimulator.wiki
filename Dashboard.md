@@ -55,7 +55,7 @@ The dashboard displays real-time statistics:
 | Failed         | Failed delivery attempts                         |
 | Pending        | Deliveries in progress or awaiting retry         |
 | Rejected       | Events that failed validation (400 errors)       |
-| Active Topics  | Number of configured topics                      |
+| Active Topics  | Number of enabled (non-disabled) topics          |
 
 ## Dashboard API
 

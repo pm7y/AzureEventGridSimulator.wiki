@@ -30,7 +30,7 @@ docker run \
     pmcilreavy/azureeventgridsimulator:latest
 ```
 
-> **Note:** Environment variable names are case-sensitive on Linux. Use lowercase `topics` and `subscribers` to match the JSON property names.
+> **Note:** .NET configuration keys are case-insensitive, so `AEGS_topics__0__name` and `AEGS_Topics__0__name` both work. Only the `AEGS_` prefix itself must be present.
 
 ## Creating a Certificate
 

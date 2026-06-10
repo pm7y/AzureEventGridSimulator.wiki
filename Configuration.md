@@ -219,10 +219,12 @@ docker run -p 60101:60101 \
 
 ### Environment Name
 
-The `ENVIRONMENT` variable controls which `appsettings.{Environment}.json` file is loaded:
+The environment name controls which `appsettings.{Environment}.json` file is loaded. The simulator only reads environment variables with the `ASPNETCORE_` or `AEGS_` prefix, so set one of:
 
 ```bash
-ENVIRONMENT=Development  # Loads appsettings.Development.json
+ASPNETCORE_ENVIRONMENT=Development  # Loads appsettings.Development.json
+# or equivalently
+AEGS_ENVIRONMENT=Development
 ```
 
 ## Naming Rules
@@ -231,7 +233,7 @@ Topic and subscriber names must follow these rules:
 - Can only contain letters, numbers, and dashes (`a-z`, `A-Z`, `0-9`, `-`)
 - Cannot be empty
 - Topic names must be unique across all topics
-- Subscriber names must be unique across all topics (globally unique)
+- Subscriber names must be unique within their topic (case-insensitive); the same name may be reused on different topics, matching Azure Event Grid
 
 ## Related Topics
 
