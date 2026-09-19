@@ -38,7 +38,7 @@ dotnet dev-certs https --export-path ./docker/azureEventGridSimulator.pfx --pass
 
 ## Subscribers
 
-A topic can have 0 to _n_ subscribers. When a request is received for a topic, the events will be forwarded to each of the subscribers with the addition of an `aeg-event-type: Notification` header.
+A topic can have 0 to _n_ subscribers. When a request is received for a topic, the events will be forwarded to each of the subscribers with the addition of an `aeg-event-type: Notification` header (an application property on Service Bus and Event Hub messages; Storage Queue messages carry no `aeg-*` metadata).
 
 If the message contains multiple events, they will be sent to each subscriber one at a time inline with the Azure Event Grid behaviour. For HTTP subscribers, each event is delivered in a JSON array with a single element. For Service Bus subscribers, each event is delivered as a single JSON object (not wrapped in an array), matching Azure's actual Service Bus delivery behavior.
 
@@ -78,7 +78,7 @@ curl -H "Authorization: SharedAccessSignature r=https://...&e=2024-01-01T00:00:0
 
 ### Validation Behavior
 
-If the incoming request contains any of the authentication headers _and_ there is a `key` configured for the topic, the simulator will validate the key and reject the request if the value in the header is not valid.
+If a `key` is configured, every publish request (`POST /api/events`) must carry a valid `aeg-sas-key`, `aeg-sas-token` or `Authorization: SharedAccessSignature` header. A missing or invalid one gets a 401, and an empty `aeg-sas-key` gets a 400. Health checks, subscription validation (`/validate`), `OPTIONS` preflight and dashboard requests don't need a key.
 
 If you want to skip validation, set the `key` to `null` in `appsettings.json`.
 
@@ -89,7 +89,7 @@ Azure Event Grid imposes certain size limits. The simulator enforces the followi
 - Overall message body: <= 1,536,000 bytes (~1.5 MB)
 - Each individual event: <= 1,049,600 bytes (~1 MB)
 
-These limits are configurable via the `EventValidationLimits` settings.
+Requests over either limit are rejected with `413`. You can change the limits with the root-level `eventValidationLimits.maximumOverallMessageSizeInBytes` and `eventValidationLimits.maximumEventSizeInBytes` settings; see [App Settings](Configuration#app-settings).
 
 ## Schema Support
 
@@ -103,7 +103,7 @@ The `inputSchema` setting specifies the expected event schema for incoming reque
 - `EventGridSchema` - Azure Event Grid native schema
 - `CloudEventV1_0` - CloudEvents v1.0 specification
 
-If not specified, the schema is auto-detected from the request.
+If not specified, the schema is auto-detected from the request headers, never the payload: CloudEvents when the `Content-Type` contains `application/cloudevents+json` or `application/cloudevents-batch+json`, or when any of `ce-specversion`, `ce-id`, `ce-source` or `ce-type` is present; otherwise EventGrid schema.
 
 ### Output Schema
 

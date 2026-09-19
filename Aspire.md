@@ -28,7 +28,7 @@ This starts:
 
 ### 2. Open the Aspire Dashboard
 
-The dashboard URL will be displayed in the console output (typically `https://localhost:17156`).
+The dashboard URL will be displayed in the console output (`https://localhost:17156` with the default `https` profile in `src/AzureEventGridSimulator.AppHost/Properties/launchSettings.json`).
 
 The dashboard provides:
 
@@ -42,14 +42,16 @@ The dashboard provides:
 
 The Event Grid Simulator will be available at the configured topic ports (e.g., `https://localhost:60101`).
 
-Use the existing Postman collection or curl:
+Use the existing [Postman collection](Schema-Support#using-postman) or curl:
 
 ```bash
-curl -X POST https://localhost:60101/api/events \
+curl -k -X POST https://localhost:60101/api/events \
   -H "Content-Type: application/json" \
-  -H "aeg-sas-key: YourKey=" \
+  -H "aeg-sas-key: TheLocal+DevelopmentKey=" \
   -d '[{"id":"1","eventType":"test","subject":"test","eventTime":"2025-01-01T00:00:00Z","data":{},"dataVersion":"1.0"}]'
 ```
+
+The key must match the one `simulator-config.json` sets for the topic; a different key gets `401 Unauthorized`. The `-k` flag tells curl not to verify the local HTTPS certificate.
 
 ### 4. View Traces in Dashboard
 
@@ -66,7 +68,7 @@ If you prefer Docker Compose over Aspire, the existing setup still works:
 
 ```bash
 cd docker
-docker-compose up --build
+docker compose up --build
 ```
 
 Both methods provide the same Azure emulator services. The difference is:
@@ -78,7 +80,15 @@ Both methods provide the same Azure emulator services. The difference is:
 
 ### Topic Configuration
 
-Topics are configured the same way as before (appsettings.json or environment variables). The Aspire AppHost automatically passes configuration to the simulator.
+Under Aspire, topics and subscribers come from `src/AzureEventGridSimulator.AppHost/simulator-config.json`, which `AppHost.cs` passes to the simulator with `--ConfigFile`. As with any config file, it's loaded on top of the simulator's own `appsettings.json`, and environment variables override it (see [Command Line Configuration](Configuration#command-line-configuration)).
+
+The AppHost injects the emulators' connection strings as environment variables:
+
+- `AEGS_topics__0__subscribers__storageQueue__0__connectionString`
+- `AEGS_topics__0__subscribers__serviceBus__0__connectionString`
+- `AEGS_topics__0__subscribers__eventHub__0__connectionString`
+
+That's why the storage queue, Service Bus and Event Hub subscribers in `simulator-config.json` have no connection string of their own.
 
 ### Port Configuration
 

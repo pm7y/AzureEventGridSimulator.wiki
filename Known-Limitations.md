@@ -19,7 +19,7 @@ The following Azure Event Grid features are **not supported** by the simulator:
 | Azure AD authentication | Not supported | Only SAS key/token authentication |
 | Managed identity | Not supported | No Azure identity integration |
 | Private endpoints | Not supported | All endpoints are public |
-| IP filtering | Not supported | No network restrictions |
+| IP filtering | Not supported | No network restrictions. Every topic port listens on all interfaces and, unless `dashboardEnabled` is `false`, serves the unauthenticated dashboard. See [Dashboard security](Dashboard#security) |
 
 ### Delivery Targets
 
@@ -82,7 +82,8 @@ For production testing with durability requirements, consider deploying with a r
 ### File-Based Dead-Lettering
 
 Unlike Azure Event Grid which uses Azure Blob Storage for dead-letter events, the simulator writes dead-letter events to the local file system:
-- Default location: `./dead-letters/`
+- Opt-in per subscriber: files are only written when the subscriber has a `deadLetter` object with at least one setting (an empty `{}` is ignored). Without one, events that exhaust their retries or get a 400, 401, 403 or 413 response are dropped (see [Retry and Dead-Letter](Retry-and-Dead-Letter#dead-letter-settings))
+- Default location (when `deadLetter` has no `folderPath`): `./dead-letters/`
 - Format: JSON files with delivery metadata
 - No automatic cleanup or retention policies
 

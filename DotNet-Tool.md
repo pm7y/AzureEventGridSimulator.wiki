@@ -114,13 +114,18 @@ azure-eventgrid-simulator
 
 ## Runtime Requirements
 
-The tool supports multiple .NET runtimes:
+From 6.0 the tool targets `net10.0` and needs the .NET 10 runtime. It runs on the latest installed .NET 10 patch. If no .NET 10 runtime is installed, it rolls forward to the next newer major version, such as .NET 11 (`RollForward: Major`). It's built and tested against .NET 10.
 
-- .NET 8.0
-- .NET 9.0
-- .NET 10.0
+Version 5.x supports .NET 8, 9 and 10. If you're on .NET 8 or 9, stay on a 5.x release.
 
-The tool multi-targets all three; it runs on whichever of these runtimes matches your installed SDK, rolling forward to the latest installed minor version (`RollForward: LatestMinor`).
+Older tool versions don't roll forward to a newer major version on their own. On a machine that only has a newer runtime, install them with `--allow-roll-forward` (needs the .NET 9 SDK or later), or set `DOTNET_ROLL_FORWARD=Major` when you run the tool:
+
+```bash
+dotnet tool install -g AzureEventGridSimulator --version 5.1.0 --allow-roll-forward
+
+# Or, per run
+DOTNET_ROLL_FORWARD=Major azure-eventgrid-simulator
+```
 
 ## Comparison with Other Deployment Options
 
@@ -128,7 +133,7 @@ The tool multi-targets all three; it runs on whichever of these runtimes matches
 |---------|-----------|--------|--------|
 | Installation | `dotnet tool install` | `docker pull` | Clone repo |
 | Configuration | appsettings.json | Environment variables | AppHost code |
-| Azure Emulators | Manual setup | docker-compose | Automatic |
+| Azure Emulators | Manual setup | Docker Compose | Automatic |
 | Observability | Serilog | Serilog + Seq | Aspire Dashboard |
 | Best for | Quick local testing | CI/CD pipelines | Full local dev |
 

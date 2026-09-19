@@ -169,9 +169,25 @@ The `claimcheckurl` attribute is delivered to subscribers exactly as received.
 
 ## Using Postman
 
-An example request that you can import into [Postman](https://www.getpostman.com/) can be found in the repository:
+The repository includes a [Postman](https://www.postman.com/) collection, [`src/postman/Azure Event Grid Simulator.postman_collection.json`](https://github.com/pm7y/AzureEventGridSimulator/blob/master/src/postman/Azure%20Event%20Grid%20Simulator.postman_collection.json), that works as a parity test suite. It's designed to run against both real Azure Event Grid and the simulator, so you can check that the two behave the same. Its folders cover the Event Grid schema, the CloudEvents schema (structured, batch and binary modes), authentication, HTTP errors, subscription validation, the health check and API versions.
 
-<https://github.com/pm7y/AzureEventGridSimulator/blob/master/src/postman/Azure%20Event%20Grid%20Simulator.postman_collection.json>
+To use it in Postman:
+
+1. Import the collection and one environment from [`src/postman/environments/`](https://github.com/pm7y/AzureEventGridSimulator/tree/master/src/postman/environments):
+   - **Event Grid - Sim - EventGrid Schema** and **Event Grid - Sim - CloudEvents Schema** point at the simulator's default topics from `appsettings.json` (`https://127.0.0.1:60101` and `https://127.0.0.1:60102`).
+   - **Event Grid - Real - EventGrid Schema** and **Event Grid - Real - CloudEvents Schema** are templates for your own Azure topics: fill in `baseUrl` and `sasKey`.
+2. Select the environment. It sets the `schema` variable (`EventGrid` or `CloudEvents`), which the collection needs to decide which schema folder to run, so don't run the collection without an environment.
+3. Turn off **SSL certificate verification** in Postman's settings, because the simulator uses a self-signed development certificate.
+
+To run it from the command line with [newman](https://www.npmjs.com/package/newman), start the simulator and run this from the repository root, once per environment:
+
+```bash
+npx newman run "src/postman/Azure Event Grid Simulator.postman_collection.json" \
+  -e "src/postman/environments/Event Grid - Sim - EventGrid Schema.postman_environment.json" \
+  --insecure
+```
+
+`--insecure` is newman's equivalent of turning off SSL certificate verification.
 
 ## Using Azure.Messaging.EventGrid SDK
 

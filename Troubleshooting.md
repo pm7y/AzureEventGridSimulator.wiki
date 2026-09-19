@@ -171,10 +171,12 @@ dotnet dev-certs https --export-path ./azureEventGridSimulator.pfx --password Yo
 
 **Problem:** Events are going to dead-letter instead of being delivered.
 
-**Check the dead-letter files** in the configured folder (default: `./dead-letters`):
+**Check the dead-letter files** in the configured folder (default: `./dead-letters`), if a `deadLetter` block is configured on the subscriber:
 ```bash
 cat ./dead-letters/MyTopic/MySubscriber/*.json
 ```
+
+**No dead-letter files?** Dead-lettering is opt-in. Files are only written when the subscriber has a `deadLetter` object with at least one setting (an empty `"deadLetter": {}` is ignored, so use e.g. `{ "enabled": true }`); `enabled: true` and `folderPath: ./dead-letters` are the defaults inside that object. Without it, events that exhaust their retries or get a 400, 401, 403 or 413 response are dropped. The Warning-level log line explaining why delivery gave up is still written, so use it (or the dashboard) to find the reason, and add a `deadLetter` block to keep the events. See [Retry and Dead-Letter](Retry-and-Dead-Letter#dead-letter-settings).
 
 The dead-letter file contains:
 - `deadLetterReason` - Why the event was dead-lettered

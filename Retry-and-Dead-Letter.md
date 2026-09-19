@@ -1,6 +1,6 @@
-The simulator supports Azure Event Grid-compatible retry and dead-letter behavior. When delivery to a subscriber fails, the event is automatically retried with exponential backoff. Events that cannot be delivered after all retry attempts are written to a dead-letter folder as JSON files.
+The simulator supports Azure Event Grid-compatible retry and dead-letter behavior. When delivery to a subscriber fails, the event is automatically retried with exponential backoff. Events that cannot be delivered after all retry attempts are written to a dead-letter folder as JSON files, but only for subscribers that have a `deadLetter` object configured. For every other subscriber they're dropped.
 
-**Retry is enabled by default** (matching Azure Event Grid behavior).
+**Retry is enabled by default** (matching Azure Event Grid behavior). **Dead-lettering is not**: it only happens when the subscriber has a `deadLetter` object (see [Dead-Letter Settings](#dead-letter-settings)).
 
 ## Retry Schedule
 
@@ -66,6 +66,8 @@ Configure dead-letter behavior per subscriber:
 }
 ```
 
+> **Note:** Dead-lettering only happens when a `deadLetter` object with at least one setting is configured on the subscriber, e.g. `"deadLetter": { "enabled": true }`. Configuration binding ignores an empty `"deadLetter": {}`. `enabled: true` and `folderPath: ./dead-letters` are the defaults inside that object. Without it, an event that would be dead-lettered (its retries or time-to-live run out, its delivery fails with retry disabled, or the subscriber returns 400, 401, 403 or 413) is dropped. The Warning-level log line saying why delivery gave up is still written, and the dashboard still shows the delivery as Dead Lettered, but no file is created. Only a Debug-level log line says the event was dropped.
+
 | Setting      | Description                            | Default          |
 |--------------|----------------------------------------|------------------|
 | `enabled`    | Enable or disable dead-lettering       | `true`           |
@@ -74,6 +76,8 @@ Configure dead-letter behavior per subscriber:
 ## Dead-Letter File Format
 
 Failed events are written to: `{folderPath}/{topicName}/{subscriberName}/{timestamp}_{eventId}.json`
+
+The `{timestamp}` is when the event was received, in UTC to the second (`yyyyMMdd_HHmmss`), and `{eventId}` is the event's id with characters that aren't allowed in file names removed, cut to 50 characters. If two events for the same subscriber end up with the same file name (the same id, or ids that match in those first 50 characters, received in the same second), the later one overwrites the earlier file and the simulator logs a Warning that the file already exists. On a case-insensitive file system, such as the macOS and Windows defaults, file names are also matched ignoring case, so `Order-1` and `order-1` collide too. The file then keeps the earlier event's name, so its case can differ from the file name in the log.
 
 ```json
 {

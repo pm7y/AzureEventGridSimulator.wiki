@@ -39,10 +39,15 @@ The simulator is built with ASP.NET Core and follows a layered architecture:
 (The monitoring dashboard is served by `DashboardMiddleware`/`DashboardEndpoints` in the Infrastructure layer, not by a controller.)
 
 **Middleware Layer**
-- `EventGridMiddleware` - Validates requests, parses events, checks SAS key authentication
-- Request validation includes size limits (1MB per event, 1.5MB total payload)
+- `EventGridMiddleware` - Entry point for every topic request. Asks `RequestRouter` what kind of request it is, checks SAS key authentication itself (via `SasKeyValidator`), then hands the body to `EventValidationOrchestrator` and passes the parsed events on to the controller
 
 **Domain Layer**
+- `RequestRouter` - Classifies each request (publish, subscription validation, health, dashboard, OPTIONS, 404/405) and matches a `POST /api/events` to the enabled topic listening on the request's port
+- `EventValidationOrchestrator` - Runs the validation pipeline for published events: size limits, schema selection, content type, parsing and event validation
+- `RequestBodyValidator` - Enforces the overall request size and per-event size limits (~1.5 MB and ~1 MB by default, configurable via [`eventValidationLimits`](Configuration#app-settings))
+- `ContentTypeValidator` - Checks the `Content-Type` of CloudEvents requests (structured, batch and binary modes)
+- `EventSchemaDetector` - Picks EventGrid or CloudEvents schema from the request headers when the topic has no `inputSchema`
+- Schema parsers and formatters for EventGrid/CloudEvents conversion
 - `SendNotificationEventsToSubscriberCommand` - Filters events per subscriber and queues deliveries
 - `InMemoryDeliveryQueue` (implements `IDeliveryQueue`) - In-memory queue holding pending deliveries
 - `RetryDeliveryBackgroundService` - Background worker polling the queue every second
@@ -52,7 +57,6 @@ The simulator is built with ASP.NET Core and follows a layered architecture:
 
 **Infrastructure Layer**
 - Settings classes for configuration binding
-- Schema parsers and formatters for EventGrid/CloudEvents conversion
 
 ## Event Flow
 
@@ -62,6 +66,8 @@ When an event is published to the simulator, it flows through several stages:
 sequenceDiagram
     participant P as Publisher
     participant M as Middleware
+    participant RR as RequestRouter
+    participant V as EventValidationOrchestrator
     participant C as Controller
     participant H as CommandHandler
     participant Q as InMemoryDeliveryQueue
@@ -70,9 +76,15 @@ sequenceDiagram
     participant S as Subscriber
 
     P->>M: POST /api/events
-    M->>M: Validate SAS key
-    M->>M: Check size limits
-    M->>M: Detect & parse schema
+    M->>RR: Route request
+    RR-->>M: Notification for the topic on this port
+    M->>M: Validate SAS key (if the topic has a key)
+    M->>V: Validate request body
+    V->>V: Check overall size (RequestBodyValidator)
+    V->>V: Use inputSchema or detect schema from headers
+    V->>V: Check Content-Type (ContentTypeValidator)
+    V->>V: Parse events, check event sizes, validate events
+    V-->>M: Parsed events
     M->>C: Forward parsed events
     C->>H: SendNotificationEventsToSubscriberCommand
 
@@ -105,19 +117,23 @@ sequenceDiagram
 
 ### Processing Stages
 
-1. **Request Validation**: The middleware validates the SAS key (if configured), checks payload size limits (1MB per event, 1.5MB total), and rejects invalid requests with appropriate error codes.
+1. **Routing**: `RequestRouter` classifies the request and matches a `POST /api/events` to the enabled topic listening on the request's port. If no enabled topic uses that port, the request gets a 404.
 
-2. **Schema Detection**: The parser detects whether the payload is EventGrid schema or CloudEvents schema based on content-type headers and payload structure.
+2. **Authentication**: If the topic has a `key`, the middleware requires a valid `aeg-sas-key`, `aeg-sas-token` or `Authorization: SharedAccessSignature` header. A missing or invalid one gets a 401 (an empty `aeg-sas-key` gets a 400).
 
-3. **Event Parsing**: Events are parsed and validated against schema requirements. Invalid events are rejected and recorded in the event history.
+3. **Request Validation**: `EventValidationOrchestrator` has `RequestBodyValidator` check the overall body size (1,536,000 bytes by default) and rejects larger requests with a 413.
 
-4. **Filtering**: Each subscriber's filter configuration is evaluated. Events that don't match are skipped for that subscriber.
+4. **Schema Selection**: If the topic's `inputSchema` is set, it's used and auto-detection is skipped. Otherwise `EventSchemaDetector` chooses CloudEvents when the `Content-Type` contains `application/cloudevents+json` or `application/cloudevents-batch+json`, or when any of the `ce-specversion`, `ce-id`, `ce-source` or `ce-type` headers is present (binary mode). Anything else is treated as EventGrid schema. The payload is never inspected. For CloudEvents, `ContentTypeValidator` then checks that the `Content-Type` is acceptable for the mode and rejects it with a 415 (or a 400 for conflicting binary and structured modes).
 
-5. **Queuing**: Matching events are wrapped in `PendingDelivery` objects and added to the in-memory queue.
+5. **Event Parsing**: Events are parsed, each event is checked against the per-event size limit (1,049,600 bytes by default), and the events are validated against schema requirements. An EventGrid-schema event whose `topic` field was set by the publisher is rejected here with a 401. Requests rejected in stages 3 to 5, including that 401, are recorded in the event history. SAS key and token failures from stage 2 (the 401 and the empty-key 400) aren't.
 
-6. **Delivery**: The background service polls the queue every second and attempts delivery for items whose scheduled time has passed.
+6. **Filtering**: Each subscriber's filter configuration is evaluated. Events that don't match are skipped for that subscriber.
 
-7. **Retry/Dead-Letter**: Failed deliveries are either requeued with exponential backoff or dead-lettered based on the failure type.
+7. **Queuing**: Matching events are wrapped in `PendingDelivery` objects and added to the in-memory queue.
+
+8. **Delivery**: The background service polls the queue every second and attempts delivery for items whose scheduled time has passed.
+
+9. **Retry/Dead-Letter**: Failed deliveries are either requeued with exponential backoff or dead-lettered based on the failure type.
 
 ## Subscriber Delivery
 
@@ -132,7 +148,7 @@ Each subscriber type has a dedicated delivery service implementing `IEventDelive
 
 All delivery services share common responsibilities:
 - Format events according to the configured delivery schema
-- Add standard Event Grid headers (`aeg-event-type`, `aeg-subscription-name`, etc.)
+- Add Event Grid `aeg-*` metadata (`aeg-event-type`, `aeg-subscription-name`, `aeg-delivery-count`, etc.) where the transport supports it: as HTTP request headers for webhooks and as application properties on Service Bus and Event Hub messages. Storage Queue messages carry no `aeg-*` metadata.
 - Handle connection pooling and client caching
 - Return a `DeliveryResult` indicating success or failure
 
@@ -169,7 +185,7 @@ Delivery is dead-lettered when TTL expires or max attempts is reached.
 
 The simulator supports both EventGrid and CloudEvents schemas with automatic detection and optional conversion.
 
-**Input Processing**: The schema detector examines the `Content-Type` header and payload structure. CloudEvents uses `application/cloudevents+json`, while EventGrid schema is detected by the presence of `eventType` and `dataVersion` fields.
+**Input Processing**: A topic's configured `inputSchema` replaces auto-detection. Otherwise `EventSchemaDetector` looks only at the request headers, never the payload: CloudEvents is chosen when the `Content-Type` contains `application/cloudevents+json` or `application/cloudevents-batch+json`, or when any of `ce-specversion`, `ce-id`, `ce-source` or `ce-type` is present. Anything else is treated as EventGrid schema.
 
 **Internal Model**: Both schemas are parsed into `SimulatorEvent`, a unified internal representation that exposes common properties regardless of the original format.
 
@@ -183,6 +199,7 @@ Topics and subscribers are configured via `appsettings.json` and parsed into a s
 - `TopicSettings` - Individual topic with name, port, key, input/output schema, and subscribers
 - `SubscribersSettings` - Container with arrays for each subscriber type (Http, ServiceBus, StorageQueue, EventHub)
 - `ISubscriberSettings` - Common interface for all subscriber types defining name, filter, delivery schema, retry policy, and dead-letter settings
+- `SubscriberSettingsBase` / `NamespaceSubscriberSettingsBase` - Abstract bases holding the shared subscriber properties and validation helpers; Service Bus and Event Hub share the credential fallback (`EffectiveConnectionString`) through `NamespaceSubscriberSettingsBase`
 
 ## Design Patterns
 
@@ -197,29 +214,41 @@ Topics and subscribers are configured via `appsettings.json` and parsed into a s
 ## Source Code Structure
 
 ```
-src/AzureEventGridSimulator/
-├── Controllers/               # HTTP endpoints
-├── Dashboard/                 # Embedded dashboard UI assets
-├── Domain/
-│   ├── Commands/              # Command handlers (mediator pattern)
-│   ├── Entities/              # Domain models (SimulatorEvent, PendingDelivery)
-│   │   └── Dashboard/         # Dashboard-specific entities
-│   └── Services/
-│       ├── Dashboard/         # Event history tracking for dashboard
-│       ├── Delivery/          # Subscriber-specific delivery services
-│       ├── Retry/             # Retry scheduling, queue, dead-letter
-│       ├── Routing/           # Event routing logic
-│       └── Validation/        # Content-type and request-body validation
-│   (Schema detection, parsing, and formatting live directly under Domain/Services/)
-├── Infrastructure/
-│   ├── Dashboard/             # Dashboard middleware and endpoints
-│   ├── Extensions/            # Filtering logic
-│   ├── JsonConverters/        # Custom JSON serialization
-│   ├── Mediator/              # Custom mediator implementation
-│   ├── Middleware/            # Request validation and parsing
-│   └── Settings/              # Configuration models
-│       └── Subscribers/       # Subscriber-specific settings
-└── Program.cs                 # Application entry point
+src/
+├── AzureEventGridSimulator/                  # The simulator (also packed as the .NET tool)
+│   ├── Controllers/                          # HTTP endpoints
+│   ├── Dashboard/                            # Embedded dashboard UI assets
+│   ├── Domain/
+│   │   ├── Commands/                         # Command handlers (mediator pattern)
+│   │   ├── Entities/                         # Domain models (SimulatorEvent, PendingDelivery)
+│   │   │   └── Dashboard/                    # Dashboard-specific entities
+│   │   ├── Filtering/                        # Subscription filter evaluation (EventFilterEvaluator)
+│   │   └── Services/
+│   │       ├── Dashboard/                    # Event history tracking for dashboard
+│   │       ├── Delivery/                     # Subscriber-specific delivery services
+│   │       ├── Retry/                        # Retry scheduling, queue, dead-letter
+│   │       ├── Routing/                      # Event routing logic
+│   │       └── Validation/                   # Content-type and request-body validation
+│   │   (Schema detection, parsing, and formatting live directly under Domain/Services/)
+│   ├── Infrastructure/
+│   │   ├── Dashboard/                        # Dashboard middleware and endpoints
+│   │   ├── Extensions/                       # Configuration, Kestrel and DI extensions
+│   │   ├── JsonConverters/                   # Custom JSON serialization
+│   │   ├── Mediator/                         # Custom mediator implementation
+│   │   ├── Middleware/                       # Request validation and parsing
+│   │   └── Settings/                         # Configuration models
+│   │       └── Subscribers/                  # Subscriber-specific settings
+│   └── Program.cs                            # Application entry point
+├── AzureEventGridSimulator.AppHost/          # .NET Aspire orchestration for local development
+├── AzureEventGridSimulator.ServiceDefaults/  # Aspire service defaults (OpenTelemetry, health checks)
+├── AzureEventGridSimulator.Tests/
+│   ├── UnitTests/                            # Unit tests, one folder per area (Dashboard/, Retry/, Routing/, ...)
+│   │   └── Common/                           # Shared test helpers (TestHelpers, FakeTimeProvider)
+│   ├── IntegrationTests/                     # In-process tests using WebApplicationFactory
+│   └── ActualSimulatorTests/                 # Tests that launch the built simulator as a separate process
+├── postman/                                  # Postman/newman parity collection and environments
+├── Directory.Build.props                     # Shared MSBuild properties
+└── Directory.Packages.props                  # Central Package Management
 ```
 
 ## Related Topics

@@ -39,11 +39,11 @@ Welcome to the Azure Event Grid Simulator documentation. This wiki provides comp
 
 ## About This Simulator
 
-A simulator that provides endpoints to mimic the functionality of [Azure Event Grid](https://azure.microsoft.com/en-au/services/event-grid/) topics and subscribers. Compatible with the `Microsoft.Azure.EventGrid` client library and supports both the EventGrid schema and CloudEvents v1.0 schema.
+A simulator that provides endpoints to mimic the functionality of [Azure Event Grid](https://azure.microsoft.com/en-au/services/event-grid/) topics and subscribers. Compatible with the `Azure.Messaging.EventGrid` SDK (and the legacy `Microsoft.Azure.EventGrid` client) and supports both the EventGrid schema and CloudEvents v1.0 schema.
 
 ### Why This Simulator?
 
-Azure Event Grid only accepts connections over HTTPS and the `Microsoft.Azure.EventGrid` client only sends requests over HTTPS. Most existing simulators don't support HTTPS or use query URIs to distinguish between topics, which isn't compatible with the official client library.
+Azure Event Grid only accepts HTTPS, so the official client libraries are used against HTTPS endpoints. Most existing simulators don't support HTTPS or use query URIs to distinguish between topics, which isn't compatible with the official client library.
 
 This simulator:
 - Supports HTTPS on each topic port

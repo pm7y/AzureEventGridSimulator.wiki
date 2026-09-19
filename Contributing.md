@@ -18,12 +18,12 @@ Thank you for your interest in contributing to the Azure Event Grid Simulator! T
 
 2. **Restore dependencies:**
    ```bash
-   dotnet restore src/AzureEventGridSimulator.sln
+   dotnet restore src/AzureEventGridSimulator.slnx
    ```
 
 3. **Build the project:**
    ```bash
-   dotnet build src/AzureEventGridSimulator.sln
+   dotnet build src/AzureEventGridSimulator.slnx
    ```
 
 4. **Run the simulator:**
@@ -34,31 +34,7 @@ Thank you for your interest in contributing to the Azure Event Grid Simulator! T
 
 ## Project Structure
 
-```
-AzureEventGridSimulator/
-├── src/
-│   ├── AzureEventGridSimulator/           # Main application
-│   │   ├── Controllers/                   # HTTP endpoints
-│   │   ├── Domain/
-│   │   │   ├── Commands/                  # Command handlers
-│   │   │   ├── Entities/                  # Domain models
-│   │   │   └── Services/                  # Delivery, retry, dashboard, validation
-│   │   ├── Infrastructure/
-│   │   │   ├── Extensions/                # Filtering logic
-│   │   │   ├── Mediator/                  # Custom mediator
-│   │   │   ├── Middleware/                # Request processing
-│   │   │   └── Settings/                  # Configuration models
-│   │   └── Program.cs
-│   ├── AzureEventGridSimulator.Tests/     # Tests
-│   │   ├── UnitTests/
-│   │   ├── IntegrationTests/
-│   │   └── ActualSimulatorTests/
-│   ├── AzureEventGridSimulator.AppHost/   # .NET Aspire orchestration
-│   └── AzureEventGridSimulator.ServiceDefaults/ # Aspire service defaults
-└── wiki/                                  # Documentation
-```
-
-See the [Architecture](Architecture) page for a detailed explanation of the codebase.
+See the [Architecture](Architecture#source-code-structure) page for the source tree and a detailed explanation of the codebase.
 
 ### Build Flavours
 
@@ -88,25 +64,43 @@ For the best experience, install the CSharpier extension for your editor:
 
 ## Running Tests
 
+Tests are grouped by an xUnit `Category` trait:
+
+- `unit` - fast, isolated unit tests.
+- `integration` - tests that exercise the simulator end to end without Docker or any external services. The tests in `IntegrationTests/` host the app in-process with `WebApplicationFactory`.
+- `integration-actual` - starts the built simulator executable on `https://localhost:60101` and sends events to it. If something else is already listening on port 60101, such as a simulator you started yourself, these tests may run against that instead. It needs a development certificate (`dotnet dev-certs https`). CI runs this category on the ubuntu leg only.
+
 ### Unit Tests
 
 ```bash
-dotnet test src/AzureEventGridSimulator.sln --filter "Category=unit"
+dotnet test src/AzureEventGridSimulator.slnx --filter "Category=unit"
 ```
 
 ### Integration Tests
 
-Integration tests require Docker for running dependent services:
+```bash
+dotnet test src/AzureEventGridSimulator.slnx --filter "Category=integration"
+```
+
+### Same Tests as CI
+
+Runs every category except `integration-actual`, as every CI leg does:
 
 ```bash
-dotnet test src/AzureEventGridSimulator.sln --filter "Category=integration"
+dotnet test src/AzureEventGridSimulator.slnx --filter "Category!=integration-actual"
 ```
 
 ### All Tests
 
+Runs every category, including `integration-actual`:
+
 ```bash
-dotnet test src/AzureEventGridSimulator.sln
+dotnet test src/AzureEventGridSimulator.slnx
 ```
+
+### Parity Tests (Postman/newman)
+
+`src/postman/` holds a Postman collection designed to run against both real Azure Event Grid and the simulator. See [Using Postman](Schema-Support#using-postman) for how to run it, including from the command line with newman.
 
 ## CI/CD and Releases
 
@@ -200,7 +194,7 @@ Use descriptive branch names:
 
 1. **Ensure tests pass:**
    ```bash
-   dotnet test src/AzureEventGridSimulator.sln
+   dotnet test src/AzureEventGridSimulator.slnx
    ```
 
 2. **Format your code:**
@@ -210,7 +204,7 @@ Use descriptive branch names:
 
 3. **Build without warnings:**
    ```bash
-   dotnet build src/AzureEventGridSimulator.sln --warnaserror
+   dotnet build src/AzureEventGridSimulator.slnx --warnaserror
    ```
 
 ### PR Guidelines
@@ -234,7 +228,7 @@ Use descriptive branch names:
 
 To add a new subscriber type:
 
-1. Create settings class in `Infrastructure/Settings/`
+1. Create settings class in `Infrastructure/Settings/Subscribers/`
 2. Implement delivery service in `Domain/Services/Delivery/`
 3. Register in dependency injection
 4. Add configuration documentation

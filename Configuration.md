@@ -48,11 +48,31 @@ An example of one topic with one subscriber:
 
 ## App Settings
 
-| Setting                                        | Description                                                                                        |
-|------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| `dangerousAcceptAnyServerCertificateValidator` | Set to `true` to accept any server certificate. Useful when testing with self-signed certificates. |
-| `dashboardEnabled`                             | Enable the web-based dashboard UI for viewing event history and diagnostics. Default: `true`.      |
-| `dashboardPort`                                | Optional dedicated port for the dashboard. If not set, dashboard is served on each topic's port.   |
+| Setting                                                  | Description                                                                                                                        |
+|----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `dangerousAcceptAnyServerCertificateValidator`           | Set to `true` to accept any server certificate. Useful when testing with self-signed certificates.                                 |
+| `dashboardEnabled`                                       | Enable the web-based dashboard UI for viewing event history and diagnostics. Default: `true`.                                      |
+| `dashboardPort`                                          | Optional extra port to serve the dashboard on, in addition to each enabled topic's port.                                          |
+| `eventValidationLimits.maximumOverallMessageSizeInBytes` | Maximum size of a whole request body, in bytes. Larger requests are rejected with `413`. Default: `1536000` (~1.5 MB).             |
+| `eventValidationLimits.maximumEventSizeInBytes`          | Maximum size of each individual event, in bytes. A request with a larger event is rejected with `413`. Default: `1049600` (~1 MB). |
+
+The defaults match Azure Event Grid's limits (see [Size Validation](Topics#size-validation)). `eventValidationLimits` sits at the root of the configuration, next to `topics`. Raise the limits if you need to publish larger test payloads:
+
+```json
+{
+  "eventValidationLimits": {
+    "maximumOverallMessageSizeInBytes": 3072000,
+    "maximumEventSizeInBytes": 2099200
+  }
+}
+```
+
+Or with environment variables:
+
+```bash
+AEGS_eventValidationLimits__maximumOverallMessageSizeInBytes=3072000
+AEGS_eventValidationLimits__maximumEventSizeInBytes=2099200
+```
 
 ## Subscriber Types
 
@@ -175,11 +195,20 @@ Note: The `serviceBus`, `storageQueue`, and `eventHub` subscribers above inherit
 
 ## Command Line Configuration
 
-You can specify the configuration file to use by setting the `ConfigFile` command line argument:
+You can specify the configuration file to use by setting the `ConfigFile` command line argument, or the `AEGS_ConfigFile` environment variable:
 
 ```bash
-AzureEventGridSimulator.exe --ConfigFile=/path/to/config.json
+# .NET tool
+azure-eventgrid-simulator --ConfigFile=/path/to/config.json
+
+# Release binary (AzureEventGridSimulator.exe on Windows)
+./AzureEventGridSimulator --ConfigFile=/path/to/config.json
+
+# Environment variable (e.g. in Docker)
+AEGS_ConfigFile=/path/to/config.json azure-eventgrid-simulator
 ```
+
+A relative path is resolved against the current directory. The file is loaded on top of `appsettings.json` and `appsettings.{Environment}.json`, and environment variables and command-line arguments still override it. See [DotNet Tool](DotNet-Tool) for the tool, and [`docker/README.md`](https://github.com/pm7y/AzureEventGridSimulator/blob/master/docker/README.md) for mounting a config file into the container.
 
 ## Environment Variable Configuration
 
