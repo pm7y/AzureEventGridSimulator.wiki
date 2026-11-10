@@ -131,7 +131,7 @@ DOTNET_ROLL_FORWARD=Major azure-eventgrid-simulator
 
 | Feature | .NET Tool | Docker | Aspire |
 |---------|-----------|--------|--------|
-| Installation | `dotnet tool install` | `docker pull` | Clone repo |
+| Installation | `dotnet tool install` | `docker pull` | NuGet package in your AppHost |
 | Configuration | appsettings.json | Environment variables | AppHost code |
 | Azure Emulators | Manual setup | Docker Compose | Automatic |
 | Observability | Serilog | Serilog + Seq | Aspire Dashboard |
@@ -163,4 +163,4 @@ If you see a port binding error, another process is using the configured port. E
 
 - [Configuration](Configuration) - Full configuration reference
 - [Docker](Docker) - Container deployment
-- [Aspire](Aspire) - Local development with .NET Aspire
+- [Aspire](Aspire) - Add the simulator to an Aspire AppHost

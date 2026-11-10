@@ -113,7 +113,7 @@ The project uses several GitHub Actions workflows:
 | **CI** (`ci.yml`) | Pull requests | Build and test on Windows, Ubuntu, macOS |
 | **Release Please** (`release-please.yml`) | Push to master | Creates release PRs from conventional commits |
 | **Release** (`release.yml`) | Release published | Builds and uploads platform binaries |
-| **NuGet Release** (`nuget-release.yml`) | Release published | Publishes to NuGet.org |
+| **NuGet Release** (`nuget-release.yml`) | Release published | Publishes the .NET tool and the Aspire hosting package to NuGet.org |
 | **Docker Release** (`docker-release.yml`) | Release published | Publishes to Docker Hub |
 | **CodeQL** (`codeql.yml`) | Push/PR | Security analysis |
 
@@ -124,6 +124,8 @@ The NuGet Release workflow uses nuget.org's [Trusted Publishing](https://learn.m
 - The policy on nuget.org names the repository and the workflow file, `nuget-release.yml`. Renaming the file breaks publishing until the policy is updated.
 - The `NUGET_USER` repository secret holds the nuget.org profile name the policy belongs to.
 - If a release's publish fails, fix the cause and rerun the workflow from the Actions tab with the release's tag. It builds from the tag.
+
+The Aspire hosting package runs the Docker image tagged with its own version, so a release only works once both the NuGet Release and Docker Release workflows have succeeded.
 
 ### Release Please
 

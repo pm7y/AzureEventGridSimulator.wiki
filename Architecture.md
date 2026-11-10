@@ -240,6 +240,7 @@ src/
 │   │       └── Subscribers/                  # Subscriber-specific settings
 │   └── Program.cs                            # Application entry point
 ├── AzureEventGridSimulator.AppHost/          # .NET Aspire orchestration for local development
+├── AzureEventGridSimulator.Aspire.Hosting/   # Aspire hosting integration for other AppHosts (NuGet package)
 ├── AzureEventGridSimulator.ServiceDefaults/  # Aspire service defaults (OpenTelemetry, health checks)
 ├── AzureEventGridSimulator.Tests/
 │   ├── UnitTests/                            # Unit tests, one folder per area (Dashboard/, Retry/, Routing/, ...)

@@ -25,7 +25,7 @@ Welcome to the Azure Event Grid Simulator documentation. This wiki provides comp
 
 - [DotNet Tool](DotNet-Tool) - Installation and usage as .NET tool
 - [Docker](Docker) - Docker and Docker Compose deployment
-- [Aspire](Aspire) - Local development with .NET Aspire
+- [Aspire](Aspire) - Add the simulator to an Aspire AppHost, or develop it with one
 
 ### Help & Reference
 

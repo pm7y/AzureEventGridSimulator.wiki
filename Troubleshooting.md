@@ -39,6 +39,12 @@ For Docker deployments, export a certificate file:
 dotnet dev-certs https --export-path ./azureEventGridSimulator.pfx --password YourPassword
 ```
 
+### Certificate errors under Aspire
+
+**Problem:** With the `AzureEventGridSimulator.Aspire.Hosting` package, a container that publishes to a topic doesn't trust the simulator, or a webhook delivery fails certificate name validation.
+
+**Solution:** See the troubleshooting section of the [package README](https://github.com/pm7y/AzureEventGridSimulator/blob/master/src/AzureEventGridSimulator.Aspire.Hosting/README.md#troubleshooting).
+
 ## Connection Issues
 
 ### Events not being delivered to subscribers
