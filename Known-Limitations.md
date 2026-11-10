@@ -12,6 +12,8 @@ The following Azure Event Grid features are **not supported** by the simulator:
 | Partner topics | Not supported | Third-party event sources |
 | Event domains | Not supported | Multi-tenant event routing |
 
+The simulator doesn't watch Azure resources or their emulators, so uploading a blob to Azurite won't raise an event. To test a handler for an event such as `Microsoft.Storage.BlobCreated`, publish an event of that type to a simulator topic yourself.
+
 ### Authentication & Security
 
 | Feature | Status | Notes |

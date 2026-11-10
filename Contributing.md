@@ -117,6 +117,14 @@ The project uses several GitHub Actions workflows:
 | **Docker Release** (`docker-release.yml`) | Release published | Publishes to Docker Hub |
 | **CodeQL** (`codeql.yml`) | Push/PR | Security analysis |
 
+### NuGet Publishing
+
+The NuGet Release workflow uses nuget.org's [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing), so there's no API key stored in the repository. Each run exchanges its GitHub OIDC token for a key that lasts an hour.
+
+- The policy on nuget.org names the repository and the workflow file, `nuget-release.yml`. Renaming the file breaks publishing until the policy is updated.
+- The `NUGET_USER` repository secret holds the nuget.org profile name the policy belongs to.
+- If a release's publish fails, fix the cause and rerun the workflow from the Actions tab with the release's tag. It builds from the tag.
+
 ### Release Please
 
 This project uses [Release Please](https://github.com/googleapis/release-please) to automate releases. It works by:
