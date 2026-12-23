@@ -62,7 +62,7 @@ curl -H "aeg-sas-key: TheLocal+DevelopmentKey=" ...
 
 ### Using aeg-sas-token (More Secure)
 
-Using an `aeg-sas-token` is more secure as the key is hashed and includes expiration. More information on SAS tokens can be found in the [Azure documentation](https://docs.microsoft.com/en-us/azure/event-grid/security-authentication#sas-tokens).
+Using an `aeg-sas-token` is more secure as the key is hashed and includes expiration. More information on SAS tokens can be found in the [Azure documentation](https://docs.microsoft.com/en-us/azure/event-grid/security-authentication#sas-tokens). Tokens from the Azure SDK (`EventGridSasBuilder`) and from the samples in Microsoft's documentation work. An expiry without a time zone is read as UTC.
 
 ```bash
 curl -H "aeg-sas-token: r=https://...&e=2024-01-01T00:00:00Z&s=..." ...

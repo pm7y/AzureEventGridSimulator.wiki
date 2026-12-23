@@ -37,7 +37,13 @@ More information about subscription validation can be found at [Azure Event Grid
 
 The simulator mimics this validation behavior at startup, but it can be disabled using the `disableValidation` setting.
 
-**Note:** The validation HTTP request itself times out after 60 seconds. If automatic validation fails, the simulator logs a manual validation URL (containing a code derived from a hash of the endpoint URL); that code expires 5 minutes after startup.
+What happens next depends on how the endpoint answers:
+
+- **HTTP 200 with the validation code**: the subscriber is validated and starts receiving events.
+- **HTTP 200 without the code**: the simulator logs a manual validation URL (containing a code derived from a hash of the endpoint URL) and waits for someone to open it.
+- **Anything else**, including other success codes such as 202, a timeout (60 seconds) or no connection: the simulator tries again every 5 seconds, so a subscriber can start after the simulator. The manual validation URL works in the meantime.
+
+A subscriber that isn't validated within 10 minutes of startup is marked as failed and receives no events until the simulator is restarted. Events published before a subscriber is validated aren't sent to it.
 
 ## Complete Example
 

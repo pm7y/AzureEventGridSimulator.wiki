@@ -58,8 +58,8 @@ The simulator doesn't watch Azure resources or their emulators, so uploading a b
 
 | Aspect | Azure Event Grid | Simulator |
 |--------|------------------|-----------|
-| Validation timeout | 30 seconds | 60 seconds, attempted at startup |
-| Manual validation | Supported | Validation code derived from a hash of the endpoint URL; expires 5 minutes after startup |
+| Validation timeout | 30 seconds, then retried after 5 seconds | 60 seconds, then retried after 5 seconds until 10 minutes after startup |
+| Manual validation | Supported | Validation code derived from a hash of the endpoint URL; expires 10 minutes after startup, as in Azure |
 | Re-validation | On configuration change | On restart |
 
 ### Topic Management

@@ -110,7 +110,7 @@ You can add custom application properties to Service Bus messages using static o
 ### Property Types
 
 - **Static properties**: The `value` is used as-is.
-- **Dynamic properties**: The `value` is a path to extract from the event.
+- **Dynamic properties**: The `value` is a path to extract from the event. In event data, an ISO 8601 date (such as `2025-01-15T10:30:00Z`) is sent as a date and a hyphenated GUID as a GUID; any other string is sent unchanged. A date without a time zone is read as UTC.
 
 ### Supported Dynamic Paths
 
