@@ -63,6 +63,21 @@ A referencing container gets the simulator's address on the container network in
 
 Webhook subscribers skip Event Grid's validation handshake by default, because the simulator starts validating before the target is ready. Pass `disableValidation: false` to keep it.
 
+From version 6.2.0, a webhook subscriber can add [custom headers](HTTP-Subscribers#custom-headers) to its requests, with fixed values, parameters or values read from each event:
+
+```csharp
+var token = builder.AddParameter("webhook-token", secret: true);
+
+orders.WithWebhookSubscriber(
+    "api-webhook",
+    api,
+    headers => headers
+        .Add("Authorization", $"Bearer {token}")
+        .AddFromEvent("X-Customer-Id", "data.customerId"),
+    path: "/api/events"
+);
+```
+
 ### Things to Know
 
 - The container image's tag matches the package's version. Call `.WithImageTag(...)` on the simulator to run another one.

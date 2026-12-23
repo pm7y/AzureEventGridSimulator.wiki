@@ -40,7 +40,7 @@ The simulator doesn't watch Azure resources or their emulators, so uploading a b
 | Input batching | Partial | Batch size limits may differ |
 | Metrics and monitoring | Limited | Dashboard only, no Azure Monitor |
 | Diagnostic logs | Limited | Serilog-based logging only |
-| Custom delivery properties for HTTP | Not supported | Only for Service Bus and Event Hub |
+| Custom delivery properties for HTTP | 6.2.0 and later | See [Custom Headers](HTTP-Subscribers#custom-headers) |
 
 ## Behavioral Differences
 
